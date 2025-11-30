@@ -2,11 +2,6 @@ import java.awt.*;
 import java.awt.event.ActionListener;
 import javax.swing.*;
 
-/**
- * A sophisticated Tic-Tac-Toe game featuring an AI opponent.
- * Uses a Swing GUI and implements the Minimax algorithm with Alpha-Beta Pruning.
- * Developed by AUM Research Group.
- */
 public class TicTacToeGUI extends JFrame {
 
     private final JButton[][] boardButtons = new JButton[3][3];
@@ -18,9 +13,6 @@ public class TicTacToeGUI extends JFrame {
     private boolean isGameOver = false;
     private final JLabel gameStatusLabel;
 
-    /**
-     * Constructs the main game window and initializes the board.
-     */
     public TicTacToeGUI() {
         super("Advanced Tic-Tac-Toe - Minimax AI");
         initializeFrame();
@@ -98,19 +90,14 @@ public class TicTacToeGUI extends JFrame {
         return bottomPanel;
     }
 
-    /**
-     * Handles the human player's turn.
-     */
     private void handlePlayerMove(int row, int col) {
         if (isGameOver || gameBoardState[row][col] != ' ') {
             return;
         }
 
-        // 1. Player move
         gameBoardState[row][col] = PLAYER_HUMAN;
         updateButtonUI(row, col, PLAYER_HUMAN, Color.BLUE);
 
-        // 2. Check for game end
         if (isWinner(PLAYER_HUMAN)) {
             gameStatusLabel.setText("Victory! You Win!");
             highlightWinningCells(PLAYER_HUMAN);
@@ -124,15 +111,12 @@ public class TicTacToeGUI extends JFrame {
             return;
         }
 
-        // 3. Initiate AI turn
         gameStatusLabel.setText("AI is Calculating Move...");
 
-        // Use a Swing Timer for a slight delay to simulate "thinking"
         Timer aiDelayTimer = new Timer(150, new ActionListener() {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent e) {
                 processAITurn();
-                // Check for game end after AI move
                 if (isWinner(PLAYER_AI)) {
                     gameStatusLabel.setText("AI Wins!");
                     highlightWinningCells(PLAYER_AI);
@@ -149,9 +133,6 @@ public class TicTacToeGUI extends JFrame {
         aiDelayTimer.start();
     }
 
-    /**
-     * Executes the AI's move using the Minimax algorithm.
-     */
     private void processAITurn() {
         int[] bestMove = MinimaxAI.findBestMove(gameBoardState, PLAYER_AI);
         int r = bestMove[0];
@@ -168,28 +149,19 @@ public class TicTacToeGUI extends JFrame {
         boardButtons[r][c].setForeground(color);
     }
 
-    /**
-     * Checks if a player has won the game.
-     */
     private boolean isWinner(char player) {
-        // Check rows and columns
         for (int i = 0; i < 3; i++) {
             if (gameBoardState[i][0] == player && gameBoardState[i][1] == player && gameBoardState[i][2] == player) return true;
             if (gameBoardState[0][i] == player && gameBoardState[1][i] == player && gameBoardState[2][i] == player) return true;
         }
 
-        // Check diagonals
         return (gameBoardState[0][0] == player && gameBoardState[1][1] == player && gameBoardState[2][2] == player) ||
                (gameBoardState[0][2] == player && gameBoardState[1][1] == player && gameBoardState[2][0] == player);
     }
 
-    /**
-     * Visually highlights the cells that form the winning line.
-     */
     private void highlightWinningCells(char winner) {
-        Color winColor = new Color(170, 255, 170); // Light Green
+        Color winColor = new Color(170, 255, 170);
 
-        // Check rows and columns
         for (int i = 0; i < 3; i++) {
             if (gameBoardState[i][0] == winner && gameBoardState[i][1] == winner && gameBoardState[i][2] == winner) {
                 setCellColor(i, 0, winColor); setCellColor(i, 1, winColor); setCellColor(i, 2, winColor);
@@ -199,7 +171,6 @@ public class TicTacToeGUI extends JFrame {
             }
         }
 
-        // Check diagonals
         if (gameBoardState[0][0] == winner && gameBoardState[1][1] == winner && gameBoardState[2][2] == winner) {
             setCellColor(0, 0, winColor); setCellColor(1, 1, winColor); setCellColor(2, 2, winColor);
         }
@@ -212,9 +183,6 @@ public class TicTacToeGUI extends JFrame {
         boardButtons[r][c].setBackground(color);
     }
 
-    /**
-     * Checks if the board is completely filled.
-     */
     private boolean isBoardFull() {
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
@@ -226,9 +194,6 @@ public class TicTacToeGUI extends JFrame {
         return true;
     }
 
-    /**
-     * Resets the game to its initial state.
-     */
     private void resetGame() {
         isGameOver = false;
         gameStatusLabel.setText("Turn: " + PLAYER_HUMAN);
@@ -242,35 +207,19 @@ public class TicTacToeGUI extends JFrame {
         }
     }
 
-    /**
-     * Main method to start the application.
-     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(TicTacToeGUI::new);
     }
 
-    /**
-     * Inner class encapsulating the Minimax algorithm with Alpha-Beta Pruning.
-     */
     private static class MinimaxAI {
-        private static final char MAX_PLAYER = 'O'; // AI
-        private static final char MIN_PLAYER = 'X'; // Human
+        private static final char MAX_PLAYER = 'O';
+        private static final char MIN_PLAYER = 'X';
 
-        /**
-         * Initiates the search for the optimal move.
-         * Returns an array: [row, col, score]. We only care about row and col.
-         */
         public static int[] findBestMove(char[][] board, char player) {
             return minimax(board, player, Integer.MIN_VALUE, Integer.MAX_VALUE);
         }
 
-        /**
-         * The core Minimax algorithm with Alpha-Beta Pruning.
-         * Scores: +10 for MAX win, -10 for MIN win, 0 for draw.
-         * The move selection is done recursively.
-         */
         private static int[] minimax(char[][] board, char currentPlayer, int alpha, int beta) {
-            // Check for terminal states and return a score
             if (checkWin(board, MAX_PLAYER)) return new int[]{-1, -1, 10};
             if (checkWin(board, MIN_PLAYER)) return new int[]{-1, -1, -10};
             if (isFull(board)) return new int[]{-1, -1, 0};
@@ -279,41 +228,33 @@ public class TicTacToeGUI extends JFrame {
             int bestRow = -1;
             int bestCol = -1;
 
-            // Iterate over all possible moves
             for (int r = 0; r < 3; r++) {
                 for (int c = 0; c < 3; c++) {
 
                     if (board[r][c] == ' ') {
-                        // Make the move
                         board[r][c] = currentPlayer;
 
                         int score = minimax(board, (currentPlayer == MAX_PLAYER ? MIN_PLAYER : MAX_PLAYER), alpha, beta)[2];
 
-                        // Undo the move
                         board[r][c] = ' ';
 
                         if (currentPlayer == MAX_PLAYER) {
-                            // MAXIMIZER: Find the move with the highest score
                             if (score > bestScore) {
                                 bestScore = score;
                                 bestRow = r;
                                 bestCol = c;
                             }
-                            // Alpha-Beta Pruning for MAX
                             alpha = Math.max(alpha, bestScore);
 
                         } else {
-                            // MINIMIZER: Find the move with the lowest score
                             if (score < bestScore) {
                                 bestScore = score;
                                 bestRow = r;
                                 bestCol = c;
                             }
-                            // Alpha-Beta Pruning for MIN
                             beta = Math.min(beta, bestScore);
                         }
 
-                        // Pruning: Stop searching this branch
                         if (beta <= alpha) {
                             return new int[]{bestRow, bestCol, bestScore};
                         }
@@ -323,23 +264,15 @@ public class TicTacToeGUI extends JFrame {
             return new int[]{bestRow, bestCol, bestScore};
         }
 
-        /**
-         * Helper to check for a win on a given board state.
-         */
         private static boolean checkWin(char[][] board, char p) {
-            // Check rows and columns
             for (int i = 0; i < 3; i++) {
                 if (board[i][0] == p && board[i][1] == p && board[i][2] == p) return true;
                 if (board[0][i] == p && board[1][i] == p && board[2][i] == p) return true;
             }
-            // Check diagonals
             return (board[0][0] == p && board[1][1] == p && board[2][2] == p) ||
                    (board[0][2] == p && board[1][1] == p && board[2][0] == p);
         }
 
-        /**
-         * Helper to check if the board is full.
-         */
         private static boolean isFull(char[][] board) {
             for (int r = 0; r < 3; r++) {
                 for (int c = 0; c < 3; c++) {
